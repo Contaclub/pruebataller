@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<!-- saved from url=(0151)file:///C:/Users/magui/AppData/Local/Temp/claude/C-%2DUsers-magui-%2Dclaude/75793361-7e19-4de9-9189-287122f39024/scratchpad/calculadora-honorarios.html -->
+<html lang="es"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora de Honorarios</title>
+<style>
+  :root{
+    --bg:#f6f4ef;
+    --surface:#ffffff;
+    --ink:#20241f;
+    --ink-soft:#5b5f56;
+    --line:#dcd8cc;
+    --accent:#3c5a44;
+    --accent-soft:#e7ede4;
+    --result:#1f3a2a;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#181a16;
+      --surface:#212520;
+      --ink:#eae7dd;
+      --ink-soft:#a5a99b;
+      --line:#343830;
+      --accent:#8fbb9e;
+      --accent-soft:#26302a;
+      --result:#a8d6b7;
+    }
+  }
+
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:ui-serif, Georgia, "Times New Roman", serif;
+    display:flex;
+    justify-content:center;
+    padding:48px 20px 80px;
+  }
+  .page{ width:100%; max-width:760px; }
+
+  header{ margin-bottom:36px; }
+  .eyebrow{
+    font-family:ui-monospace, Menlo, Consolas, monospace;
+    font-size:11px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--accent);
+    margin:0 0 10px;
+  }
+  h1{
+    font-size:clamp(28px,4vw,36px);
+    margin:0 0 8px;
+    font-weight:600;
+    text-wrap:balance;
+    letter-spacing:-0.01em;
+  }
+  header p{
+    margin:0;
+    color:var(--ink-soft);
+    font-size:15px;
+    max-width:58ch;
+    line-height:1.55;
+  }
+
+  .grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:20px;
+  }
+  @media (max-width:640px){ .grid{ grid-template-columns:1fr; } }
+
+  .card{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:26px 28px;
+  }
+
+  .section-title{
+    font-family:ui-monospace, Menlo, Consolas, monospace;
+    font-size:11px;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    margin:0 0 18px;
+  }
+
+  label{
+    display:block;
+    font-size:13px;
+    color:var(--ink-soft);
+    margin-bottom:6px;
+    font-family:system-ui, sans-serif;
+  }
+  .field{ margin-bottom:18px; }
+  .field:last-child{ margin-bottom:0; }
+
+  select, input[type="number"]{
+    width:100%;
+    padding:10px 12px;
+    border:1px solid var(--line);
+    border-radius:7px;
+    background:var(--bg);
+    color:var(--ink);
+    font-size:15px;
+    font-family:system-ui, sans-serif;
+  }
+  select:focus, input:focus{
+    outline:2px solid var(--accent);
+    outline-offset:1px;
+  }
+
+  .result-card{
+    background:var(--accent-soft);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:28px;
+    margin-top:20px;
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:16px;
+    flex-wrap:wrap;
+  }
+  .result-label{
+    font-family:ui-monospace, Menlo, Consolas, monospace;
+    font-size:11px;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+  }
+  .result-value{
+    font-size:clamp(30px,5vw,42px);
+    font-weight:600;
+    color:var(--result);
+    font-variant-numeric:tabular-nums;
+    letter-spacing:-0.01em;
+  }
+  .result-detail{
+    width:100%;
+    font-family:system-ui, sans-serif;
+    font-size:13px;
+    color:var(--ink-soft);
+    margin-top:4px;
+    line-height:1.6;
+  }
+
+  .editable-toggle{
+    margin-top:28px;
+  }
+  .editable-toggle summary{
+    cursor:pointer;
+    font-family:ui-monospace, Menlo, Consolas, monospace;
+    font-size:11px;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    padding:8px 0;
+  }
+  .editable-toggle summary:hover{ color:var(--accent); }
+
+  table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:12px;
+    font-family:system-ui, sans-serif;
+    font-size:14px;
+  }
+  th, td{
+    text-align:left;
+    padding:8px 10px;
+    border-bottom:1px solid var(--line);
+  }
+  th{
+    color:var(--ink-soft);
+    font-weight:500;
+    font-size:12px;
+    text-transform:uppercase;
+    letter-spacing:.04em;
+  }
+  td input{
+    width:90px;
+    padding:6px 8px;
+    font-size:14px;
+  }
+  .table-wrap{ overflow-x:auto; }
+
+  .hint{
+    font-family:system-ui, sans-serif;
+    font-size:12px;
+    color:var(--ink-soft);
+    margin-top:10px;
+    line-height:1.5;
+  }
+
+  button.reset{
+    font-family:system-ui, sans-serif;
+    font-size:13px;
+    color:var(--ink-soft);
+    background:none;
+    border:1px solid var(--line);
+    border-radius:6px;
+    padding:8px 14px;
+    cursor:pointer;
+    margin-top:16px;
+  }
+  button.reset:hover{ border-color:var(--accent); color:var(--accent); }
+</style>
+</head>
+<body>
+
+<div class="page">
+  <header>
+    <p class="eyebrow">Herramienta interna</p>
+    <h1>Calculadora de honorarios</h1>
+    <p>Elegí el tipo de servicio, las horas estimadas y la antigüedad del cliente para obtener un precio sugerido. Los valores base se pueden editar más abajo.</p>
+  </header>
+
+  <div class="grid">
+    <div class="card">
+      <p class="section-title">Datos del trabajo</p>
+      <div class="field">
+        <label for="servicio">Tipo de servicio</label>
+        <select id="servicio"><option value="0">Consultoría estratégica</option><option value="1">Desarrollo / implementación</option><option value="2">Diseño</option><option value="3">Soporte / mantenimiento</option></select>
+      </div>
+      <div class="field">
+        <label for="horas">Horas estimadas</label>
+        <input type="number" id="horas" min="0" step="0.5" value="4">
+      </div>
+      <div class="field">
+        <label for="antiguedad">Antigüedad del cliente</label>
+        <select id="antiguedad"><option value="0">Cliente nuevo</option><option value="1">Menos de 1 año</option><option value="2">1 a 3 años</option><option value="3">Más de 3 años</option></select>
+      </div>
+    </div>
+
+    <div class="card">
+      <p class="section-title">Cómo se calcula</p>
+      <p class="hint" style="margin-top:0;">
+        Precio = (tarifa base del servicio + horas × valor hora) con el descuento por antigüedad aplicado sobre el total.
+      </p>
+      <p class="hint">
+        Todos los valores de esta fórmula son editables en la sección "Editar valores base", al pie de la página.
+      </p>
+    </div>
+  </div>
+
+  <div class="result-card">
+    <div>
+      <p class="result-label">Precio sugerido</p>
+      <p class="result-value" id="resultado">$&nbsp;55.800</p>
+    </div>
+    <p class="result-detail" id="detalle">Desarrollo / implementación · 8 h × $&nbsp;6.500 + base $&nbsp;10.000 · descuento 1 a 3 años (10%)</p>
+  </div>
+
+  <details class="editable-toggle">
+    <summary>Editar valores base</summary>
+
+    <div class="card" style="margin-top:14px;">
+      <p class="section-title">Tipos de servicio</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Servicio</th><th>Tarifa base ($)</th><th>Valor hora ($)</th></tr>
+          </thead>
+          <tbody id="tabla-servicios">
+      <tr>
+        <td><input type="text" data-tipo="servicio-nombre" data-i="0" value="Consultoría estratégica" style="width:180px;"></td>
+        <td><input type="number" data-tipo="servicio-base" data-i="0" value="15000" min="0" step="500"></td>
+        <td><input type="number" data-tipo="servicio-hora" data-i="0" value="8000" min="0" step="500"></td>
+      </tr>
+    
+      <tr>
+        <td><input type="text" data-tipo="servicio-nombre" data-i="1" value="Desarrollo / implementación" style="width:180px;"></td>
+        <td><input type="number" data-tipo="servicio-base" data-i="1" value="10000" min="0" step="500"></td>
+        <td><input type="number" data-tipo="servicio-hora" data-i="1" value="6500" min="0" step="500"></td>
+      </tr>
+    
+      <tr>
+        <td><input type="text" data-tipo="servicio-nombre" data-i="2" value="Diseño" style="width:180px;"></td>
+        <td><input type="number" data-tipo="servicio-base" data-i="2" value="8000" min="0" step="500"></td>
+        <td><input type="number" data-tipo="servicio-hora" data-i="2" value="5500" min="0" step="500"></td>
+      </tr>
+    
+      <tr>
+        <td><input type="text" data-tipo="servicio-nombre" data-i="3" value="Soporte / mantenimiento" style="width:180px;"></td>
+        <td><input type="number" data-tipo="servicio-base" data-i="3" value="5000" min="0" step="500"></td>
+        <td><input type="number" data-tipo="servicio-hora" data-i="3" value="4000" min="0" step="500"></td>
+      </tr>
+    </tbody>
+        </table>
+      </div>
+
+      <p class="section-title" style="margin-top:26px;">Descuento por antigüedad</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Antigüedad</th><th>Descuento (%)</th></tr>
+          </thead>
+          <tbody id="tabla-antiguedad">
+      <tr>
+        <td><input type="text" data-tipo="antiguedad-nombre" data-i="0" value="Cliente nuevo" style="width:180px;"></td>
+        <td><input type="number" data-tipo="antiguedad-descuento" data-i="0" value="0" min="0" max="100" step="1"></td>
+      </tr>
+    
+      <tr>
+        <td><input type="text" data-tipo="antiguedad-nombre" data-i="1" value="Menos de 1 año" style="width:180px;"></td>
+        <td><input type="number" data-tipo="antiguedad-descuento" data-i="1" value="5" min="0" max="100" step="1"></td>
+      </tr>
+    
+      <tr>
+        <td><input type="text" data-tipo="antiguedad-nombre" data-i="2" value="1 a 3 años" style="width:180px;"></td>
+        <td><input type="number" data-tipo="antiguedad-descuento" data-i="2" value="10" min="0" max="100" step="1"></td>
+      </tr>
+    
+      <tr>
+        <td><input type="text" data-tipo="antiguedad-nombre" data-i="3" value="Más de 3 años" style="width:180px;"></td>
+        <td><input type="number" data-tipo="antiguedad-descuento" data-i="3" value="15" min="0" max="100" step="1"></td>
+      </tr>
+    </tbody>
+        </table>
+      </div>
+
+      <p class="hint">Los cambios se guardan automáticamente en este navegador.</p>
+      <button class="reset" id="btn-reset">Restaurar valores por defecto</button>
+    </div>
+  </details>
+</div>
+
+<script>
+  const STORAGE_KEY = "honorarios-config-v1";
+
+  const DEFAULTS = {
+    servicios: [
+      { nombre: "Consultoría estratégica", base: 15000, hora: 8000 },
+      { nombre: "Desarrollo / implementación", base: 10000, hora: 6500 },
+      { nombre: "Diseño", base: 8000, hora: 5500 },
+      { nombre: "Soporte / mantenimiento", base: 5000, hora: 4000 }
+    ],
+    antiguedad: [
+      { nombre: "Cliente nuevo", descuento: 0 },
+      { nombre: "Menos de 1 año", descuento: 5 },
+      { nombre: "1 a 3 años", descuento: 10 },
+      { nombre: "Más de 3 años", descuento: 15 }
+    ]
+  };
+
+  function cargarConfig(){
+    try{
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if(raw) return JSON.parse(raw);
+    }catch(e){}
+    return JSON.parse(JSON.stringify(DEFAULTS));
+  }
+
+  function guardarConfig(){
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
+  }
+
+  let config = cargarConfig();
+
+  const fmt = new Intl.NumberFormat("es-AR", { style:"currency", currency:"ARS", maximumFractionDigits:0 });
+
+  const selServicio = document.getElementById("servicio");
+  const selAntiguedad = document.getElementById("antiguedad");
+  const inputHoras = document.getElementById("horas");
+  const tablaServicios = document.getElementById("tabla-servicios");
+  const tablaAntiguedad = document.getElementById("tabla-antiguedad");
+  const resultado = document.getElementById("resultado");
+  const detalle = document.getElementById("detalle");
+
+  function poblarSelects(){
+    selServicio.innerHTML = config.servicios.map((s,i) => `<option value="${i}">${s.nombre}</option>`).join("");
+    selAntiguedad.innerHTML = config.antiguedad.map((a,i) => `<option value="${i}">${a.nombre}</option>`).join("");
+  }
+
+  function poblarTablas(){
+    tablaServicios.innerHTML = config.servicios.map((s,i) => `
+      <tr>
+        <td><input type="text" data-tipo="servicio-nombre" data-i="${i}" value="${s.nombre}" style="width:180px;"></td>
+        <td><input type="number" data-tipo="servicio-base" data-i="${i}" value="${s.base}" min="0" step="500"></td>
+        <td><input type="number" data-tipo="servicio-hora" data-i="${i}" value="${s.hora}" min="0" step="500"></td>
+      </tr>
+    `).join("");
+
+    tablaAntiguedad.innerHTML = config.antiguedad.map((a,i) => `
+      <tr>
+        <td><input type="text" data-tipo="antiguedad-nombre" data-i="${i}" value="${a.nombre}" style="width:180px;"></td>
+        <td><input type="number" data-tipo="antiguedad-descuento" data-i="${i}" value="${a.descuento}" min="0" max="100" step="1"></td>
+      </tr>
+    `).join("");
+  }
+
+  function calcular(){
+    const s = config.servicios[selServicio.value];
+    const a = config.antiguedad[selAntiguedad.value];
+    const horas = parseFloat(inputHoras.value) || 0;
+    if(!s || !a){ resultado.textContent = "$0"; detalle.textContent = ""; return; }
+
+    const subtotal = s.base + horas * s.hora;
+    const total = subtotal * (1 - a.descuento / 100);
+
+    resultado.textContent = fmt.format(total);
+    detalle.textContent = `${s.nombre} · ${horas} h × ${fmt.format(s.hora)} + base ${fmt.format(s.base)} · descuento ${a.nombre.toLowerCase()} (${a.descuento}%)`;
+  }
+
+  function onTablaInput(e){
+    const t = e.target;
+    if(!t.dataset.tipo) return;
+    const i = parseInt(t.dataset.i, 10);
+    switch(t.dataset.tipo){
+      case "servicio-nombre": config.servicios[i].nombre = t.value; break;
+      case "servicio-base": config.servicios[i].base = parseFloat(t.value) || 0; break;
+      case "servicio-hora": config.servicios[i].hora = parseFloat(t.value) || 0; break;
+      case "antiguedad-nombre": config.antiguedad[i].nombre = t.value; break;
+      case "antiguedad-descuento": config.antiguedad[i].descuento = parseFloat(t.value) || 0; break;
+    }
+    guardarConfig();
+    const servicioSeleccionado = selServicio.value;
+    const antiguedadSeleccionada = selAntiguedad.value;
+    poblarSelects();
+    selServicio.value = servicioSeleccionado;
+    selAntiguedad.value = antiguedadSeleccionada;
+    calcular();
+  }
+
+  document.getElementById("btn-reset").addEventListener("click", () => {
+    config = JSON.parse(JSON.stringify(DEFAULTS));
+    guardarConfig();
+    poblarSelects();
+    poblarTablas();
+    calcular();
+  });
+
+  tablaServicios.addEventListener("input", onTablaInput);
+  tablaAntiguedad.addEventListener("input", onTablaInput);
+  selServicio.addEventListener("change", calcular);
+  selAntiguedad.addEventListener("change", calcular);
+  inputHoras.addEventListener("input", calcular);
+
+  poblarSelects();
+  poblarTablas();
+  calcular();
+</script>
+
+
+
+</body></html>
